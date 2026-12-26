@@ -274,16 +274,19 @@ def confirm_zone():
       Energy = Distance * [alpha + beta * current_load]
     - Decrease battery, then collect waste, update load and KPIs
     """
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "JSON object is required"}), 400
     truck_id = data.get("truckId", None)
     zone_id = data.get("zoneId", None)
 
     if truck_id is None or zone_id is None:
         return jsonify({"error": "truckId and zoneId are required"}), 400
-
-    truck_id = int(truck_id)
-    zone_id = int(zone_id)
-
+    try:
+        truck_id = int(truck_id)
+        zone_id = int(zone_id)
+    except (TypeError, ValueError, OverflowError):
+        return jsonify({"error": "truckId and zoneId must be integers"}), 400
     recalc_all_routes()
     init_truck_state_if_needed(truck_id)
 
